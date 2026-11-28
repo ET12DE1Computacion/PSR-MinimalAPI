@@ -10,9 +10,19 @@ public class AdoDapper : IADO
 
     public AdoDapper(IDbConnection conexion) => Conexion = conexion;
 
-    public Task ActualizarTodoAsync(Todo todo)
+    public async Task ActualizarTodoAsync(Todo todo)
     {
-        throw new NotImplementedException();
+        var query = @"  UPDATE  Todo
+                        SET     name=@name,
+                                isComplete=@isComplete
+                        WHERE   id = @id;";
+        
+        var parametros = new DynamicParameters();
+        parametros.Add("name", todo.Name);
+        parametros.Add("isComplete", todo.IsComplete);
+        parametros.Add("id", todo.Id);
+
+        await Conexion.ExecuteAsync(query, parametros);
     }
 
     public async Task AgregarTodoAsync(Todo todo)
@@ -33,9 +43,11 @@ public class AdoDapper : IADO
         throw new NotImplementedException();
     }
 
-    public Task<Todo?> ObtenerTodoPorIdAsync(int id)
+    public async Task<Todo?> ObtenerTodoPorIdAsync(int id)
     {
-        throw new NotImplementedException();
+        var query = @"SELECT * FROM Todo WHERE id=@id";
+        var todo = await Conexion.QueryFirstOrDefaultAsync<Todo>(query, new {id=id});
+        return todo;
     }
 
     public async Task<IEnumerable<Todo>> ObtenerTodosAsync()
